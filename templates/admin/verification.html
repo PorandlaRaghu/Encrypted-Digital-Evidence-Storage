@@ -1,0 +1,162 @@
+{% extends "base.html" %}
+
+{% block title %}Evidence Verification - EDES{% endblock %}
+
+{% block content %}
+<div class="container-fluid dashboard-container">
+    <div class="dashboard-header">
+        <div class="row align-items-center">
+            <div class="col-md-6">
+                <h2><i class="fas fa-certificate"></i> Evidence Verification Center</h2>
+                <p class="dashboard-subtitle">Verify file integrity using cryptographic hashes</p>
+            </div>
+            <div class="col-md-6 text-end">
+                <div class="verification-info">
+                    <span class="info-badge">
+                        <i class="fas fa-fingerprint"></i> SHA-256 Hash Verification
+                    </span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-4 mb-4">
+            <div class="dashboard-card verification-info-card">
+                <div class="card-header">
+                    <h5><i class="fas fa-info-circle"></i> How Verification Works</h5>
+                </div>
+                <div class="card-body">
+                    <div class="verification-steps">
+                        <div class="step">
+                            <div class="step-number">1</div>
+                            <div class="step-content">
+                                <h6><i class="fas fa-lock-open"></i> Decryption</h6>
+                                <p>Evidence is decrypted using the stored unique AES-256 key</p>
+                            </div>
+                        </div>
+                        <div class="step">
+                            <div class="step-number">2</div>
+                            <div class="step-content">
+                                <h6><i class="fas fa-calculator"></i> Hash Computation</h6>
+                                <p>SHA-256 hash is computed from the decrypted data</p>
+                            </div>
+                        </div>
+                        <div class="step">
+                            <div class="step-number">3</div>
+                            <div class="step-content">
+                                <h6><i class="fas fa-balance-scale"></i> Comparison</h6>
+                                <p>Computed hash is compared with stored original hash</p>
+                            </div>
+                        </div>
+                        <div class="step">
+                            <div class="step-number">4</div>
+                            <div class="step-content">
+                                <h6><i class="fas fa-check-double"></i> Validation</h6>
+                                <p>Matching hashes confirm data integrity</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="security-note">
+                        <i class="fas fa-shield-alt"></i>
+                        <p>Any modification to the evidence will result in a completely different hash, ensuring tamper detection.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-8 mb-4">
+            <div class="dashboard-card">
+                <div class="card-header">
+                    <h5><i class="fas fa-folder-closed"></i> Evidence Verification Status</h5>
+                    <span class="evidence-count">{{ evidence_list|length }} Files</span>
+                </div>
+                <div class="card-body">
+                    {% if evidence_list %}
+                    <div class="verification-list">
+                        {% for evidence in evidence_list %}
+                        <div class="verification-item" id="evidence-{{ evidence.evidence_id }}">
+                            <div class="item-header">
+                                <div class="item-info">
+                                    <span class="evidence-id">
+                                        <i class="fas fa-fingerprint"></i>
+                                        {{ evidence.evidence_id }}
+                                    </span>
+                                    <span class="filename">{{ evidence.metadata.filename }}</span>
+                                </div>
+                                <div class="item-status" id="status-{{ evidence.evidence_id }}">
+                                    <span class="status-pending">
+                                        <i class="fas fa-question-circle"></i> Not Verified
+                                    </span>
+                                </div>
+                            </div>
+                            <div class="item-details">
+                                <div class="detail-row">
+                                    <span><i class="fas fa-folder"></i> {{ evidence.metadata.category }}</span>
+                                    <span><i class="fas fa-lock"></i> {{ evidence.encryption_status|title }}</span>
+                                    <span><i class="fas fa-calendar"></i> {{ evidence.created_at[:10] }}</span>
+                                </div>
+                                <div class="hash-info" id="hash-{{ evidence.evidence_id }}" style="display: none;">
+                                    <div class="hash-row">
+                                        <label>Stored Hash:</label>
+                                        <code id="stored-hash-{{ evidence.evidence_id }}">-</code>
+                                    </div>
+                                    <div class="hash-row">
+                                        <label>Computed Hash:</label>
+                                        <code id="computed-hash-{{ evidence.evidence_id }}">-</code>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="item-actions">
+                                <button class="btn btn-verify" onclick="verifyEvidence('{{ evidence.evidence_id }}')">
+                                    <i class="fas fa-check-circle"></i> Verify Integrity
+                                </button>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <div class="empty-state">
+                        <i class="fas fa-folder-open"></i>
+                        <h5>No Evidence Files</h5>
+                        <p>Upload evidence to verify its integrity</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function verifyEvidence(evidenceId) {
+    const statusDiv = document.getElementById('status-' + evidenceId);
+    const hashDiv = document.getElementById('hash-' + evidenceId);
+    
+    statusDiv.innerHTML = '<span class="status-verifying"><i class="fas fa-spinner fa-spin"></i> Verifying...</span>';
+    
+    fetch('/admin/verify-evidence/' + evidenceId)
+        .then(response => response.json())
+        .then(data => {
+            hashDiv.style.display = 'block';
+            
+            if (data.valid) {
+                statusDiv.innerHTML = '<span class="status-valid"><i class="fas fa-check-circle"></i> Verified - Intact</span>';
+            } else if (data.error) {
+                statusDiv.innerHTML = '<span class="status-error"><i class="fas fa-exclamation-triangle"></i> Error: ' + data.error + '</span>';
+            } else {
+                statusDiv.innerHTML = '<span class="status-invalid"><i class="fas fa-times-circle"></i> TAMPERED - Hash Mismatch</span>';
+            }
+            
+            document.getElementById('stored-hash-' + evidenceId).textContent = data.stored_hash || '-';
+            document.getElementById('computed-hash-' + evidenceId).textContent = data.computed_hash || '-';
+        })
+        .catch(error => {
+            statusDiv.innerHTML = '<span class="status-error"><i class="fas fa-exclamation-triangle"></i> Verification Failed</span>';
+        });
+}
+</script>
+{% endblock %}

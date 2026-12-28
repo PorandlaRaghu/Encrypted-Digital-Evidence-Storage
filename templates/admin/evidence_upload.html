@@ -1,0 +1,190 @@
+{% extends "base.html" %}
+
+{% block title %}Evidence Upload - EDES{% endblock %}
+
+{% block content %}
+<div class="container-fluid dashboard-container">
+    <div class="dashboard-header">
+        <div class="row align-items-center">
+            <div class="col-md-6">
+                <h2><i class="fas fa-cloud-upload-alt"></i> Evidence Upload & Encryption</h2>
+                <p class="dashboard-subtitle">Securely upload and encrypt digital evidence</p>
+            </div>
+            <div class="col-md-6 text-end">
+                <div class="encryption-badge-large">
+                    <i class="fas fa-lock"></i> AES-256-CBC Encryption
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-5 mb-4">
+            <div class="dashboard-card upload-card">
+                <div class="card-header">
+                    <h5><i class="fas fa-file-import"></i> New Evidence Upload</h5>
+                </div>
+                <div class="card-body">
+                    <form method="POST" enctype="multipart/form-data" class="upload-form">
+                        <div class="upload-zone" id="upload-zone">
+                            <div class="upload-icon">
+                                <i class="fas fa-cloud-upload-alt"></i>
+                            </div>
+                            <p>Drag & Drop or Click to Select</p>
+                            <input type="file" name="evidence_file" id="evidence_file" required>
+                            <span class="file-name" id="file-name">No file selected</span>
+                        </div>
+
+                        <div class="form-group">
+                            <label><i class="fas fa-hashtag"></i> Case Number</label>
+                            <input type="text" name="case_number" class="form-control security-input" required placeholder="e.g., CASE-2024-001">
+                        </div>
+
+                        <div class="form-group">
+                            <label><i class="fas fa-folder"></i> Category</label>
+                            <select name="category" class="form-control security-input" required>
+                                <option value="">Select Category</option>
+                                <option value="Digital Forensics">Digital Forensics</option>
+                                <option value="Network Logs">Network Logs</option>
+                                <option value="System Images">System Images</option>
+                                <option value="Email Records">Email Records</option>
+                                <option value="Financial Records">Financial Records</option>
+                                <option value="Multimedia">Multimedia Evidence</option>
+                                <option value="Documents">Documents</option>
+                                <option value="Other">Other</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label><i class="fas fa-exclamation-triangle"></i> Priority Level</label>
+                            <select name="priority" class="form-control security-input" required>
+                                <option value="">Select Priority</option>
+                                <option value="Critical">Critical - Immediate Attention</option>
+                                <option value="High">High Priority</option>
+                                <option value="Medium">Medium Priority</option>
+                                <option value="Low">Low Priority</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label><i class="fas fa-align-left"></i> Description</label>
+                            <textarea name="description" class="form-control security-input" rows="3" required placeholder="Enter evidence description"></textarea>
+                        </div>
+
+                        <div class="encryption-info">
+                            <div class="info-item">
+                                <i class="fas fa-key"></i>
+                                <span>Unique 256-bit key generated</span>
+                            </div>
+                            <div class="info-item">
+                                <i class="fas fa-fingerprint"></i>
+                                <span>SHA-256 hash verification</span>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn btn-upload">
+                            <i class="fas fa-lock"></i> Encrypt & Upload Evidence
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-7 mb-4">
+            <div class="dashboard-card">
+                <div class="card-header">
+                    <h5><i class="fas fa-folder-closed"></i> Evidence Repository</h5>
+                    <span class="evidence-count">{{ evidence_list|length }} Files</span>
+                </div>
+                <div class="card-body">
+                    {% if evidence_list %}
+                    <div class="table-responsive">
+                        <table class="table security-table">
+                            <thead>
+                                <tr>
+                                    <th><i class="fas fa-hashtag"></i> Evidence ID</th>
+                                    <th><i class="fas fa-file"></i> Filename</th>
+                                    <th><i class="fas fa-folder"></i> Category</th>
+                                    <th><i class="fas fa-lock"></i> Status</th>
+                                    <th><i class="fas fa-calendar"></i> Uploaded</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for evidence in evidence_list %}
+                                <tr>
+                                    <td>
+                                        <span class="evidence-id">
+                                            <i class="fas fa-fingerprint"></i>
+                                            {{ evidence.evidence_id }}
+                                        </span>
+                                    </td>
+                                    <td>{{ evidence.metadata.filename }}</td>
+                                    <td>
+                                        <span class="category-badge">
+                                            {{ evidence.metadata.category }}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        {% if evidence.encryption_status == 'encrypted' %}
+                                        <span class="status-badge encrypted">
+                                            <i class="fas fa-shield-alt"></i> Encrypted
+                                        </span>
+                                        {% else %}
+                                        <span class="status-badge warning">
+                                            <i class="fas fa-exclamation-triangle"></i> Unencrypted
+                                        </span>
+                                        {% endif %}
+                                    </td>
+                                    <td>{{ evidence.created_at[:10] }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <div class="empty-state">
+                        <i class="fas fa-folder-open"></i>
+                        <h5>No Evidence Files</h5>
+                        <p>Upload your first evidence file to get started</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+const uploadZone = document.getElementById('upload-zone');
+const fileInput = document.getElementById('evidence_file');
+const fileName = document.getElementById('file-name');
+
+/*uploadZone.addEventListener('click', () => fileInput.click());*/
+
+uploadZone.addEventListener('dragover', (e) => {
+    e.preventDefault();
+    uploadZone.classList.add('dragover');
+});
+
+uploadZone.addEventListener('dragleave', () => {
+    uploadZone.classList.remove('dragover');
+});
+
+uploadZone.addEventListener('drop', (e) => {
+    e.preventDefault();
+    uploadZone.classList.remove('dragover');
+    if (e.dataTransfer.files.length) {
+        fileInput.files = e.dataTransfer.files;
+        fileName.textContent = e.dataTransfer.files[0].name;
+    }
+});
+
+fileInput.addEventListener('change', () => {
+    if (fileInput.files.length) {
+        fileName.textContent = fileInput.files[0].name;
+    }
+});
+</script>
+{% endblock %}

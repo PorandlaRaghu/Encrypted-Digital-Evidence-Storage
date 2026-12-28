@@ -1,0 +1,176 @@
+{% extends "base.html" %}
+
+{% block title %}Audit Logs - EDES{% endblock %}
+
+{% block content %}
+<div class="container-fluid dashboard-container">
+    <div class="dashboard-header">
+        <div class="row align-items-center">
+            <div class="col-md-6">
+                <h2><i class="fas fa-clipboard-list"></i> Audit Log Viewer</h2>
+                <p class="dashboard-subtitle">Monitor all system activities and security events</p>
+            </div>
+            <div class="col-md-6 text-end">
+                <div class="audit-stats">
+                    <span class="stat-item">
+                        <i class="fas fa-scroll"></i> {{ logs|length }} Records
+                    </span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-3 mb-4">
+            <div class="dashboard-card filter-card">
+                <div class="card-header">
+                    <h5><i class="fas fa-filter"></i> Filters</h5>
+                </div>
+                <div class="card-body">
+                    <form method="GET" class="filter-form">
+                        <div class="form-group">
+                            <label><i class="fas fa-user"></i> User</label>
+                            <select name="user_id" class="form-control security-input">
+                                <option value="">All Users</option>
+                                {% for user in users %}
+                                <option value="{{ user.user_id }}" {% if filters.get('user_id') == user.user_id %}selected{% endif %}>
+                                    {{ user.name }} ({{ user.user_id }})
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label><i class="fas fa-tags"></i> Action Type</label>
+                            <select name="action_type" class="form-control security-input">
+                                <option value="">All Actions</option>
+                                {% for action in action_types %}
+                                <option value="{{ action }}" {% if filters.get('action_type') == action %}selected{% endif %}>
+                                    {{ action|replace('_', ' ')|title }}
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label><i class="fas fa-calendar-alt"></i> Start Date</label>
+                            <input type="date" name="start_date" class="form-control security-input" value="{{ filters.get('start_date', '') }}">
+                        </div>
+
+                        <div class="form-group">
+                            <label><i class="fas fa-calendar-alt"></i> End Date</label>
+                            <input type="date" name="end_date" class="form-control security-input" value="{{ filters.get('end_date', '') }}">
+                        </div>
+
+                        <button type="submit" class="btn btn-filter">
+                            <i class="fas fa-search"></i> Apply Filters
+                        </button>
+                        <a href="{{ url_for('admin_audit_logs') }}" class="btn btn-reset">
+                            <i class="fas fa-undo"></i> Reset
+                        </a>
+                    </form>
+                </div>
+            </div>
+
+            <div class="dashboard-card mt-4">
+                <div class="card-header">
+                    <h5><i class="fas fa-chart-pie"></i> Action Types</h5>
+                </div>
+                <div class="card-body">
+                    <div class="action-legend">
+                        <div class="legend-item login">
+                            <i class="fas fa-sign-in-alt"></i>
+                            <span>Login Events</span>
+                        </div>
+                        <div class="legend-item logout">
+                            <i class="fas fa-sign-out-alt"></i>
+                            <span>Logout Events</span>
+                        </div>
+                        <div class="legend-item upload">
+                            <i class="fas fa-upload"></i>
+                            <span>Evidence Upload</span>
+                        </div>
+                        <div class="legend-item permission">
+                            <i class="fas fa-key"></i>
+                            <span>Permission Changes</span>
+                        </div>
+                        <div class="legend-item access">
+                            <i class="fas fa-folder-open"></i>
+                            <span>Evidence Access</span>
+                        </div>
+                        <div class="legend-item security">
+                            <i class="fas fa-shield-alt"></i>
+                            <span>Security Events</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-9 mb-4">
+            <div class="dashboard-card">
+                <div class="card-header">
+                    <h5><i class="fas fa-stream"></i> Activity Timeline</h5>
+                </div>
+                <div class="card-body">
+                    {% if logs %}
+                    <div class="audit-timeline">
+                        {% for log in logs %}
+                        <div class="timeline-item {{ log.action_type }}">
+                            <div class="timeline-icon">
+                                {% if 'login' in log.action_type %}
+                                <i class="fas fa-sign-in-alt"></i>
+                                {% elif log.action_type == 'logout' %}
+                                <i class="fas fa-sign-out-alt"></i>
+                                {% elif log.action_type == 'evidence_upload' %}
+                                <i class="fas fa-cloud-upload-alt"></i>
+                                {% elif log.action_type == 'evidence_download' %}
+                                <i class="fas fa-download"></i>
+                                {% elif 'permission' in log.action_type %}
+                                <i class="fas fa-key"></i>
+                                {% elif log.action_type == 'user_registration' %}
+                                <i class="fas fa-user-plus"></i>
+                                {% elif log.action_type == 'integrity_check' %}
+                                <i class="fas fa-fingerprint"></i>
+                                {% elif 'settings' in log.action_type %}
+                                <i class="fas fa-cog"></i>
+                                {% else %}
+                                <i class="fas fa-info-circle"></i>
+                                {% endif %}
+                            </div>
+                            <div class="timeline-content">
+                                <div class="timeline-header">
+                                    <span class="action-badge {{ log.action_type }}">
+                                        {{ log.action_type|replace('_', ' ')|title }}
+                                    </span>
+                                    <span class="timeline-time">
+                                        <i class="fas fa-clock"></i> {{ log.timestamp[:19] }}
+                                    </span>
+                                </div>
+                                <p class="timeline-description">{{ log.description }}</p>
+                                <div class="timeline-meta">
+                                    <span><i class="fas fa-user"></i> {{ log.user_id }}</span>
+                                    {% if log.ip_address %}
+                                    <span><i class="fas fa-network-wired"></i> {{ log.ip_address }}</span>
+                                    {% endif %}
+                                    {% if log.evidence_id %}
+                                    <span><i class="fas fa-folder"></i> {{ log.evidence_id }}</span>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <div class="empty-state">
+                        <i class="fas fa-search"></i>
+                        <h5>No Logs Found</h5>
+                        <p>No audit logs match your filter criteria</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

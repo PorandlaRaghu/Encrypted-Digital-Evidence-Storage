@@ -1,0 +1,124 @@
+{% extends "base.html" %}
+
+{% block title %}View Evidence - EDES{% endblock %}
+
+{% block content %}
+<div class="container-fluid dashboard-container">
+    <div class="dashboard-header">
+        <div class="row align-items-center">
+            <div class="col-md-6">
+                <h2><i class="fas fa-folder-open"></i> Authorized Evidence Viewing</h2>
+                <p class="dashboard-subtitle">Access and download your authorized evidence files</p>
+            </div>
+            <div class="col-md-6 text-end">
+                <div class="access-info">
+                    <span class="info-badge operator-badge-large">
+                        <i class="fas fa-key"></i> {{ authorized_evidence|length }} Authorized Files
+                    </span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-12">
+            <div class="dashboard-card">
+                <div class="card-header">
+                    <h5><i class="fas fa-shield-alt"></i> Your Authorized Evidence</h5>
+                </div>
+                <div class="card-body">
+                    {% if authorized_evidence %}
+                    <div class="evidence-view-list">
+                        {% for evidence in authorized_evidence %}
+                        <div class="evidence-view-item">
+                            <div class="evidence-main">
+                                <div class="evidence-icon-large">
+                                    <i class="fas fa-file-alt"></i>
+                                    <span class="encrypted-badge">
+                                        <i class="fas fa-lock"></i>
+                                    </span>
+                                </div>
+                                <div class="evidence-details">
+                                    <h5>{{ evidence.evidence_id }}</h5>
+                                    <p class="filename">{{ evidence.metadata.filename }}</p>
+                                    <div class="evidence-meta">
+                                        <span class="meta-item">
+                                            <i class="fas fa-folder"></i> {{ evidence.metadata.category }}
+                                        </span>
+                                        <span class="meta-item">
+                                            <i class="fas fa-hashtag"></i> {{ evidence.metadata.case_number }}
+                                        </span>
+                                        <span class="meta-item">
+                                            <i class="fas fa-flag"></i> {{ evidence.metadata.priority }}
+                                        </span>
+                                    </div>
+                                    <p class="description">{{ evidence.metadata.description }}</p>
+                                </div>
+                            </div>
+                            <div class="evidence-sidebar">
+                                <div class="access-info-panel">
+                                    <div class="info-row">
+                                        <span class="label"><i class="fas fa-lock"></i> Encryption:</span>
+                                        <span class="value encrypted">AES-256</span>
+                                    </div>
+                                    <div class="info-row">
+                                        <span class="label"><i class="fas fa-calendar"></i> Uploaded:</span>
+                                        <span class="value">{{ evidence.created_at[:10] }}</span>
+                                    </div>
+                                    <div class="info-row">
+                                        <span class="label"><i class="fas fa-user"></i> Uploader:</span>
+                                        <span class="value">{{ evidence.metadata.uploader_name }}</span>
+                                    </div>
+                                    {% if evidence.last_accessed %}
+                                    <div class="info-row">
+                                        <span class="label"><i class="fas fa-clock"></i> Last Access:</span>
+                                        <span class="value">{{ evidence.last_accessed[:16] }}</span>
+                                    </div>
+                                    {% endif %}
+                                    <div class="info-row">
+                                        <span class="label"><i class="fas fa-eye"></i> Access Count:</span>
+                                        <span class="value">{{ evidence.access_count }}</span>
+                                    </div>
+                                </div>
+                                
+                                {% if evidence.permission %}
+                                <div class="permission-info">
+                                    <div class="permission-header">
+                                        <i class="fas fa-key"></i> Access Permission
+                                    </div>
+                                    <div class="permission-details">
+                                        <p><i class="fas fa-user-shield"></i> Granted by: {{ evidence.permission.granted_by }}</p>
+                                        <p><i class="fas fa-calendar-check"></i> {{ evidence.permission.granted_at[:16] }}</p>
+                                        {% if evidence.permission.access_window_start %}
+                                        <p><i class="fas fa-calendar-plus"></i> From: {{ evidence.permission.access_window_start[:16] }}</p>
+                                        {% endif %}
+                                        {% if evidence.permission.access_window_end %}
+                                        <p><i class="fas fa-calendar-minus"></i> Until: {{ evidence.permission.access_window_end[:16] }}</p>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                                {% endif %}
+                                
+                                <a href="{{ url_for('operator_download_evidence', evidence_id=evidence.evidence_id) }}" class="btn btn-download">
+                                    <i class="fas fa-download"></i> Decrypt & Download
+                                </a>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <div class="empty-state">
+                        <i class="fas fa-lock"></i>
+                        <h5>No Authorized Evidence</h5>
+                        <p>You don't have access to any evidence files yet. Submit an access request to get started.</p>
+                        <a href="{{ url_for('operator_request_access') }}" class="btn btn-request-access">
+                            <i class="fas fa-file-signature"></i> Request Access
+                        </a>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

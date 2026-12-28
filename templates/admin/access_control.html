@@ -1,0 +1,192 @@
+{% extends "base.html" %}
+
+{% block title %}Access Control - EDES{% endblock %}
+
+{% block content %}
+<div class="container-fluid dashboard-container">
+    <div class="dashboard-header">
+        <div class="row align-items-center">
+            <div class="col-md-6">
+                <h2><i class="fas fa-user-lock"></i> Access Control Management</h2>
+                <p class="dashboard-subtitle">Grant and revoke operator permissions</p>
+            </div>
+            <div class="col-md-6 text-end">
+                <div class="permission-stats">
+                    <span class="stat-item">
+                        <i class="fas fa-key"></i> {{ permissions|length }} Active Permissions
+                    </span>
+                    <span class="stat-item warning">
+                        <i class="fas fa-clock"></i> {{ pending_requests|length }} Pending
+                    </span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-6 mb-4">
+            <div class="dashboard-card">
+                <div class="card-header">
+                    <h5><i class="fas fa-key"></i> Grant Access Permission</h5>
+                </div>
+                <div class="card-body">
+                    <form method="POST" class="permission-form">
+                        <input type="hidden" name="action" value="grant">
+                        
+                        <div class="form-group">
+                            <label><i class="fas fa-user"></i> Select Operator</label>
+                            <select name="operator_id" class="form-control security-input" required>
+                                <option value="">Choose an operator</option>
+                                {% for operator in operators %}
+                                <option value="{{ operator.user_id }}">
+                                    {{ operator.name }} ({{ operator.user_id }}) - {{ operator.department }}
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label><i class="fas fa-folder"></i> Select Evidence</label>
+                            <select name="evidence_id" class="form-control security-input" required>
+                                <option value="">Choose evidence</option>
+                                {% for evidence in evidence_list %}
+                                <option value="{{ evidence.evidence_id }}">
+                                    {{ evidence.evidence_id }} - {{ evidence.metadata.filename }}
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label><i class="fas fa-calendar-plus"></i> Access Start (Optional)</label>
+                                    <input type="datetime-local" name="access_start" class="form-control security-input">
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label><i class="fas fa-calendar-minus"></i> Access End (Optional)</label>
+                                    <input type="datetime-local" name="access_end" class="form-control security-input">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="time-access-info">
+                            <i class="fas fa-info-circle"></i>
+                            <span>Leave dates empty for unlimited access duration</span>
+                        </div>
+
+                        <button type="submit" class="btn btn-grant">
+                            <i class="fas fa-check-circle"></i> Grant Access Permission
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <div class="dashboard-card mt-4">
+                <div class="card-header warning-header">
+                    <h5><i class="fas fa-clock"></i> Pending Access Requests</h5>
+                </div>
+                <div class="card-body">
+                    {% if pending_requests %}
+                    <div class="request-list">
+                        {% for req in pending_requests %}
+                        <div class="request-item">
+                            <div class="request-header">
+                                <span class="request-id">
+                                    <i class="fas fa-file-signature"></i> {{ req.request_id }}
+                                </span>
+                                <span class="urgency-badge {{ req.urgency|lower }}">
+                                    {{ req.urgency }}
+                                </span>
+                            </div>
+                            <div class="request-details">
+                                <p><i class="fas fa-user"></i> <strong>{{ req.operator_name }}</strong> ({{ req.operator_id }})</p>
+                                <p><i class="fas fa-folder"></i> Evidence: {{ req.evidence_id }}</p>
+                                <p><i class="fas fa-align-left"></i> {{ req.justification }}</p>
+                                <small><i class="fas fa-clock"></i> {{ req.created_at[:16] }}</small>
+                            </div>
+                            <div class="request-actions">
+                                <form method="POST" action="{{ url_for('admin_process_request') }}" class="d-inline">
+                                    <input type="hidden" name="request_id" value="{{ req.request_id }}">
+                                    <input type="hidden" name="action" value="approved">
+                                    <button type="submit" class="btn btn-sm btn-approve">
+                                        <i class="fas fa-check"></i> Approve
+                                    </button>
+                                </form>
+                                <form method="POST" action="{{ url_for('admin_process_request') }}" class="d-inline">
+                                    <input type="hidden" name="request_id" value="{{ req.request_id }}">
+                                    <input type="hidden" name="action" value="denied">
+                                    <button type="submit" class="btn btn-sm btn-deny">
+                                        <i class="fas fa-times"></i> Deny
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <div class="empty-state small">
+                        <i class="fas fa-inbox"></i>
+                        <p>No pending requests</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-6 mb-4">
+            <div class="dashboard-card">
+                <div class="card-header">
+                    <h5><i class="fas fa-list-check"></i> Active Permissions</h5>
+                </div>
+                <div class="card-body">
+                    {% if permissions %}
+                    <div class="permission-list">
+                        {% for perm in permissions %}
+                        <div class="permission-item">
+                            <div class="permission-header">
+                                <span class="operator-badge">
+                                    <i class="fas fa-user"></i> {{ perm.operator_id }}
+                                </span>
+                                <span class="status-active">
+                                    <i class="fas fa-circle"></i> Active
+                                </span>
+                            </div>
+                            <div class="permission-details">
+                                <p><i class="fas fa-folder"></i> Evidence: {{ perm.evidence_id }}</p>
+                                <p><i class="fas fa-user-shield"></i> Granted by: {{ perm.granted_by }}</p>
+                                <p><i class="fas fa-calendar"></i> {{ perm.granted_at[:16] }}</p>
+                                {% if perm.access_window_start or perm.access_window_end %}
+                                <p class="time-window">
+                                    <i class="fas fa-clock"></i>
+                                    {% if perm.access_window_start %}From: {{ perm.access_window_start[:16] }}{% endif %}
+                                    {% if perm.access_window_end %}To: {{ perm.access_window_end[:16] }}{% endif %}
+                                </p>
+                                {% endif %}
+                            </div>
+                            <form method="POST" class="revoke-form">
+                                <input type="hidden" name="action" value="revoke">
+                                <input type="hidden" name="operator_id" value="{{ perm.operator_id }}">
+                                <input type="hidden" name="evidence_id" value="{{ perm.evidence_id }}">
+                                <button type="submit" class="btn btn-revoke">
+                                    <i class="fas fa-ban"></i> Revoke Access
+                                </button>
+                            </form>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <div class="empty-state">
+                        <i class="fas fa-user-lock"></i>
+                        <h5>No Active Permissions</h5>
+                        <p>Grant permissions to operators using the form</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

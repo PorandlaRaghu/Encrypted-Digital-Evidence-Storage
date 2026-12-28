@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+
+{% block title %}EDES - Secure Evidence Management{% endblock %}
+
+{% block content %}
+<div class="home-hero">
+    <div class="security-pattern"></div>
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-10 text-center">
+                <div class="hero-shield">
+                    <i class="fas fa-shield-halved"></i>
+                    <div class="shield-ring"></div>
+                    <div class="shield-ring shield-ring-2"></div>
+                </div>
+                <h1 class="hero-title">
+                    <span class="title-secure">ENCRYPTED</span>
+                    <span class="title-main">Digital Evidence Storage</span>
+                </h1>
+                <p class="hero-subtitle">
+                    <i class="fas fa-lock"></i> AES-256 Encryption
+                    <span class="separator">|</span>
+                    <i class="fas fa-database"></i> LMDB Database
+                    <span class="separator">|</span>
+                    <i class="fas fa-user-shield"></i> Role-Based Access
+                </p>
+                
+                <div class="security-features">
+                    <div class="feature-item">
+                        <div class="feature-icon">
+                            <i class="fas fa-fingerprint"></i>
+                        </div>
+                        <span>Integrity Verification</span>
+                    </div>
+                    <div class="feature-item">
+                        <div class="feature-icon">
+                            <i class="fas fa-clipboard-check"></i>
+                        </div>
+                        <span>Audit Trail</span>
+                    </div>
+                    <div class="feature-item">
+                        <div class="feature-icon">
+                            <i class="fas fa-clock"></i>
+                        </div>
+                        <span>Time-Based Access</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row justify-content-center mt-5">
+            <div class="col-lg-5 col-md-6 mb-4">
+                <div class="access-card admin-card">
+                    <div class="card-header-icon">
+                        <i class="fas fa-user-shield"></i>
+                        <div class="icon-glow"></div>
+                    </div>
+                    <h3>System Security Administrator</h3>
+                    <p class="access-description">
+                        Full system control with evidence management, access control, audit monitoring, and security configuration capabilities.
+                    </p>
+                    <div class="access-features">
+                        <span><i class="fas fa-check-circle"></i> Evidence Upload & Encryption</span>
+                        <span><i class="fas fa-check-circle"></i> Access Control Management</span>
+                        <span><i class="fas fa-check-circle"></i> Audit Log Monitoring</span>
+                        <span><i class="fas fa-check-circle"></i> Integrity Verification</span>
+                        <span><i class="fas fa-check-circle"></i> System Configuration</span>
+                    </div>
+                    <div class="access-buttons">
+                        <a href="{{ url_for('admin_login') }}" class="btn btn-admin-login">
+                            <i class="fas fa-sign-in-alt"></i> Administrator Login
+                        </a>
+                        <a href="{{ url_for('admin_signup') }}" class="btn btn-admin-signup">
+                            <i class="fas fa-user-plus"></i> Register New Admin
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-5 col-md-6 mb-4">
+                <div class="access-card operator-card">
+                    <div class="card-header-icon">
+                        <i class="fas fa-user-tie"></i>
+                        <div class="icon-glow operator-glow"></div>
+                    </div>
+                    <h3>Authorized Evidence Operator</h3>
+                    <p class="access-description">
+                        Authorized personnel with controlled access to specific evidence files based on granted permissions and active requests.
+                    </p>
+                    <div class="access-features">
+                        <span><i class="fas fa-check-circle"></i> Access Request Submission</span>
+                        <span><i class="fas fa-check-circle"></i> Authorized Evidence Viewing</span>
+                        <span><i class="fas fa-check-circle"></i> Activity History Tracking</span>
+                    </div>
+                    <div class="access-buttons">
+                        <a href="{{ url_for('operator_login') }}" class="btn btn-operator-login">
+                            <i class="fas fa-sign-in-alt"></i> Operator Login
+                        </a>
+                        <a href="{{ url_for('operator_signup') }}" class="btn btn-operator-signup">
+                            <i class="fas fa-user-plus"></i> Register New Operator
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+
+{% endblock %}

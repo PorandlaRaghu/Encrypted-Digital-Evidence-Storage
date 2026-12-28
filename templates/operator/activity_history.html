@@ -1,0 +1,163 @@
+{% extends "base.html" %}
+
+{% block title %}Activity History - EDES{% endblock %}
+
+{% block content %}
+<div class="container-fluid dashboard-container">
+    <div class="dashboard-header">
+        <div class="row align-items-center">
+            <div class="col-md-6">
+                <h2><i class="fas fa-history"></i> Activity History</h2>
+                <p class="dashboard-subtitle">View your personal access history and request status</p>
+            </div>
+            <div class="col-md-6 text-end">
+                <div class="history-stats">
+                    <span class="stat-item">
+                        <i class="fas fa-list"></i> {{ logs|length }} Activities
+                    </span>
+                    <span class="stat-item">
+                        <i class="fas fa-file-alt"></i> {{ requests|length }} Requests
+                    </span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-8 mb-4">
+            <div class="dashboard-card">
+                <div class="card-header">
+                    <h5><i class="fas fa-stream"></i> Activity Timeline</h5>
+                </div>
+                <div class="card-body">
+                    {% if logs %}
+                    <div class="activity-timeline operator-timeline">
+                        {% for log in logs %}
+                        <div class="timeline-item {{ log.action_type }}">
+                            <div class="timeline-icon">
+                                {% if log.action_type == 'login' %}
+                                <i class="fas fa-sign-in-alt"></i>
+                                {% elif log.action_type == 'logout' %}
+                                <i class="fas fa-sign-out-alt"></i>
+                                {% elif log.action_type == 'evidence_download' %}
+                                <i class="fas fa-download"></i>
+                                {% elif log.action_type == 'access_request' %}
+                                <i class="fas fa-file-signature"></i>
+                                {% elif log.action_type == 'evidence_access' %}
+                                <i class="fas fa-folder-open"></i>
+                                {% else %}
+                                <i class="fas fa-info-circle"></i>
+                                {% endif %}
+                            </div>
+                            <div class="timeline-content">
+                                <div class="timeline-header">
+                                    <span class="action-badge {{ log.action_type }}">
+                                        {{ log.action_type|replace('_', ' ')|title }}
+                                    </span>
+                                    <span class="timeline-time">
+                                        <i class="fas fa-clock"></i> {{ log.timestamp[:19] }}
+                                    </span>
+                                </div>
+                                <p class="timeline-description">{{ log.description }}</p>
+                                <div class="timeline-meta">
+                                    {% if log.ip_address %}
+                                    <span><i class="fas fa-network-wired"></i> {{ log.ip_address }}</span>
+                                    {% endif %}
+                                    {% if log.evidence_id %}
+                                    <span><i class="fas fa-folder"></i> {{ log.evidence_id }}</span>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <div class="empty-state">
+                        <i class="fas fa-history"></i>
+                        <h5>No Activity Yet</h5>
+                        <p>Your activity history will appear here</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4 mb-4">
+            <div class="dashboard-card">
+                <div class="card-header">
+                    <h5><i class="fas fa-file-alt"></i> Request History</h5>
+                </div>
+                <div class="card-body">
+                    {% if requests %}
+                    <div class="request-history">
+                        {% for req in requests %}
+                        <div class="history-request-item {{ req.status }}">
+                            <div class="request-status-icon">
+                                {% if req.status == 'pending' %}
+                                <i class="fas fa-clock"></i>
+                                {% elif req.status == 'approved' %}
+                                <i class="fas fa-check-circle"></i>
+                                {% else %}
+                                <i class="fas fa-times-circle"></i>
+                                {% endif %}
+                            </div>
+                            <div class="request-details">
+                                <span class="request-id">{{ req.request_id }}</span>
+                                <span class="evidence-ref">{{ req.evidence_id }}</span>
+                                <div class="request-footer">
+                                    <span class="date">{{ req.created_at[:10] }}</span>
+                                    <span class="status-label {{ req.status }}">{{ req.status|title }}</span>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <div class="empty-state small">
+                        <i class="fas fa-inbox"></i>
+                        <p>No request history</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="dashboard-card mt-4">
+                <div class="card-header">
+                    <h5><i class="fas fa-chart-pie"></i> Activity Summary</h5>
+                </div>
+                <div class="card-body">
+                    <div class="activity-summary">
+                        <div class="summary-item">
+                            <div class="summary-icon login">
+                                <i class="fas fa-sign-in-alt"></i>
+                            </div>
+                            <div class="summary-info">
+                                <span class="count">{{ logs|selectattr('action_type', 'equalto', 'login')|list|length }}</span>
+                                <span class="label">Logins</span>
+                            </div>
+                        </div>
+                        <div class="summary-item">
+                            <div class="summary-icon download">
+                                <i class="fas fa-download"></i>
+                            </div>
+                            <div class="summary-info">
+                                <span class="count">{{ logs|selectattr('action_type', 'equalto', 'evidence_download')|list|length }}</span>
+                                <span class="label">Downloads</span>
+                            </div>
+                        </div>
+                        <div class="summary-item">
+                            <div class="summary-icon request">
+                                <i class="fas fa-file-signature"></i>
+                            </div>
+                            <div class="summary-info">
+                                <span class="count">{{ requests|length }}</span>
+                                <span class="label">Requests</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

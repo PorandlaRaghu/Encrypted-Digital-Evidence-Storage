@@ -1,0 +1,204 @@
+{% extends "base.html" %}
+
+{% block title %}Operator Dashboard - EDES{% endblock %}
+
+{% block content %}
+<div class="container-fluid dashboard-container">
+    <div class="dashboard-header">
+        <div class="row align-items-center">
+            <div class="col-md-6">
+                <h2><i class="fas fa-tachometer-alt"></i> Operator Control Panel</h2>
+                <p class="dashboard-subtitle">Welcome back, {{ session.get('name') }}</p>
+            </div>
+            <div class="col-md-6 text-end">
+                <div class="system-status operator-status">
+                    <span class="status-indicator">
+                        <i class="fas fa-user-check"></i> Authorized Access
+                    </span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row stats-row">
+        <div class="col-lg-4 col-md-6 mb-4">
+            <div class="stat-card operator-primary-stat">
+                <div class="stat-icon">
+                    <i class="fas fa-folder-open"></i>
+                </div>
+                <div class="stat-content">
+                    <h3>{{ authorized_evidence|length }}</h3>
+                    <p>Authorized Evidence</p>
+                </div>
+                <div class="stat-badge">
+                    <i class="fas fa-key"></i>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-4 col-md-6 mb-4">
+            <div class="stat-card pending-stat">
+                <div class="stat-icon">
+                    <i class="fas fa-clock"></i>
+                </div>
+                <div class="stat-content">
+                    <h3>{{ requests|selectattr('status', 'equalto', 'pending')|list|length }}</h3>
+                    <p>Pending Requests</p>
+                </div>
+                <div class="stat-badge warning">
+                    <i class="fas fa-hourglass-half"></i>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-4 col-md-6 mb-4">
+            <div class="stat-card approved-stat">
+                <div class="stat-icon">
+                    <i class="fas fa-check-circle"></i>
+                </div>
+                <div class="stat-content">
+                    <h3>{{ requests|selectattr('status', 'equalto', 'approved')|list|length }}</h3>
+                    <p>Approved Requests</p>
+                </div>
+                <div class="stat-badge success">
+                    <i class="fas fa-thumbs-up"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-8 mb-4">
+            <div class="dashboard-card">
+                <div class="card-header">
+                    <h5><i class="fas fa-th-large"></i> Quick Actions</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row quick-actions">
+                        <div class="col-md-4 mb-3">
+                            <a href="{{ url_for('operator_request_access') }}" class="action-tile operator-tile">
+                                <div class="action-icon request-icon">
+                                    <i class="fas fa-file-signature"></i>
+                                </div>
+                                <h6>Request Access</h6>
+                                <p>Submit new evidence request</p>
+                            </a>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <a href="{{ url_for('operator_view_evidence') }}" class="action-tile operator-tile">
+                                <div class="action-icon view-icon">
+                                    <i class="fas fa-folder-open"></i>
+                                </div>
+                                <h6>View Evidence</h6>
+                                <p>Access authorized files</p>
+                            </a>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <a href="{{ url_for('operator_activity_history') }}" class="action-tile operator-tile">
+                                <div class="action-icon history-icon">
+                                    <i class="fas fa-history"></i>
+                                </div>
+                                <h6>Activity History</h6>
+                                <p>View your access logs</p>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="dashboard-card mt-4">
+                <div class="card-header">
+                    <h5><i class="fas fa-folder-open"></i> Authorized Evidence</h5>
+                </div>
+                <div class="card-body">
+                    {% if authorized_evidence %}
+                    <div class="evidence-grid">
+                        {% for evidence in authorized_evidence %}
+                        <div class="evidence-card">
+                            <div class="evidence-icon">
+                                <i class="fas fa-file-alt"></i>
+                            </div>
+                            <div class="evidence-info">
+                                <h6>{{ evidence.evidence_id }}</h6>
+                                <p>{{ evidence.metadata.filename }}</p>
+                                <span class="category-tag">{{ evidence.metadata.category }}</span>
+                            </div>
+                            <a href="{{ url_for('operator_download_evidence', evidence_id=evidence.evidence_id) }}" class="btn btn-download-sm">
+                                <i class="fas fa-download"></i>
+                            </a>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <div class="empty-state small">
+                        <i class="fas fa-lock"></i>
+                        <p>No authorized evidence. Submit an access request to get started.</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4 mb-4">
+            <div class="dashboard-card">
+                <div class="card-header">
+                    <h5><i class="fas fa-file-alt"></i> Recent Requests</h5>
+                </div>
+                <div class="card-body">
+                    {% if requests %}
+                    <div class="request-timeline">
+                        {% for req in requests[:5] %}
+                        <div class="request-item-small">
+                            <div class="request-status {{ req.status }}">
+                                {% if req.status == 'pending' %}
+                                <i class="fas fa-clock"></i>
+                                {% elif req.status == 'approved' %}
+                                <i class="fas fa-check-circle"></i>
+                                {% else %}
+                                <i class="fas fa-times-circle"></i>
+                                {% endif %}
+                            </div>
+                            <div class="request-info">
+                                <p>{{ req.request_id }}</p>
+                                <small>{{ req.evidence_id }}</small>
+                                <span class="status-text {{ req.status }}">{{ req.status|title }}</span>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <div class="empty-state small">
+                        <i class="fas fa-inbox"></i>
+                        <p>No requests yet</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="dashboard-card mt-4">
+                <div class="card-header">
+                    <h5><i class="fas fa-info-circle"></i> Access Guidelines</h5>
+                </div>
+                <div class="card-body">
+                    <div class="guidelines">
+                        <div class="guideline-item">
+                            <i class="fas fa-check"></i>
+                            <span>Only access authorized evidence</span>
+                        </div>
+                        <div class="guideline-item">
+                            <i class="fas fa-check"></i>
+                            <span>Log all access activities</span>
+                        </div>
+                        <div class="guideline-item">
+                            <i class="fas fa-check"></i>
+                            <span>Maintain chain of custody</span>
+                        </div>
+                        <div class="guideline-item">
+                            <i class="fas fa-check"></i>
+                            <span>Report suspicious activities</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

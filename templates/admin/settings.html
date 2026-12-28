@@ -1,0 +1,210 @@
+{% extends "base.html" %}
+
+{% block title %}System Settings - EDES{% endblock %}
+
+{% block content %}
+<div class="container-fluid dashboard-container">
+    <div class="dashboard-header">
+        <div class="row align-items-center">
+            <div class="col-md-6">
+                <h2><i class="fas fa-cogs"></i> System Settings & User Management</h2>
+                <p class="dashboard-subtitle">Configure security policies and manage users</p>
+            </div>
+            <div class="col-md-6 text-end">
+                <div class="system-info">
+                    <span class="info-item">
+                        <i class="fas fa-users"></i> {{ stats.total_admins + stats.total_operators }} Users
+                    </span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-4 mb-4">
+            <div class="dashboard-card settings-card">
+                <div class="card-header">
+                    <h5><i class="fas fa-shield-alt"></i> Security Settings</h5>
+                </div>
+                <div class="card-body">
+                    <form method="POST" class="settings-form">
+                        <input type="hidden" name="action" value="update_settings">
+                        
+                        <div class="form-group">
+                            <label>
+                                <i class="fas fa-file"></i> Max File Size (MB)
+                            </label>
+                            <input type="number" name="max_file_size" class="form-control security-input" 
+                                   value="{{ settings.get('max_file_size', 50) }}" min="1" max="500">
+                        </div>
+
+                        <div class="form-group">
+                            <label>
+                                <i class="fas fa-clock"></i> Session Timeout (minutes)
+                            </label>
+                            <input type="number" name="session_timeout" class="form-control security-input" 
+                                   value="{{ settings.get('session_timeout', 30) }}" min="5" max="120">
+                        </div>
+
+                        <div class="form-group">
+                            <label>
+                                <i class="fas fa-key"></i> Min Password Length
+                            </label>
+                            <input type="number" name="min_password_length" class="form-control security-input" 
+                                   value="{{ settings.get('min_password_length', 8) }}" min="6" max="32">
+                        </div>
+
+                        <div class="form-group">
+                            <label>
+                                <i class="fas fa-lock"></i> Auto-Lock Timeout (minutes)
+                            </label>
+                            <input type="number" name="auto_lock_timeout" class="form-control security-input" 
+                                   value="{{ settings.get('auto_lock_timeout', 15) }}" min="1" max="60">
+                        </div>
+
+                        <div class="form-check security-check">
+                            <input type="checkbox" name="require_2fa" id="require_2fa" class="form-check-input"
+                                   {% if settings.get('require_2fa') %}checked{% endif %}>
+                            <label for="require_2fa" class="form-check-label">
+                                <i class="fas fa-mobile-alt"></i> Require Two-Factor Authentication
+                            </label>
+                        </div>
+
+                        <button type="submit" class="btn btn-save-settings">
+                            <i class="fas fa-save"></i> Save Settings
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <div class="dashboard-card mt-4">
+                <div class="card-header">
+                    <h5><i class="fas fa-chart-bar"></i> System Statistics</h5>
+                </div>
+                <div class="card-body">
+                    <div class="stats-grid">
+                        <div class="stat-item">
+                            <div class="stat-icon admin">
+                                <i class="fas fa-user-shield"></i>
+                            </div>
+                            <div class="stat-value">{{ stats.total_admins }}</div>
+                            <div class="stat-label">Administrators</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-icon operator">
+                                <i class="fas fa-user-tie"></i>
+                            </div>
+                            <div class="stat-value">{{ stats.total_operators }}</div>
+                            <div class="stat-label">Operators</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-icon evidence">
+                                <i class="fas fa-folder-closed"></i>
+                            </div>
+                            <div class="stat-value">{{ stats.total_evidence }}</div>
+                            <div class="stat-label">Evidence Files</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-icon audit">
+                                <i class="fas fa-scroll"></i>
+                            </div>
+                            <div class="stat-value">{{ stats.total_audit_logs }}</div>
+                            <div class="stat-label">Audit Logs</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-8 mb-4">
+            <div class="dashboard-card">
+                <div class="card-header">
+                    <h5><i class="fas fa-users-cog"></i> User Management</h5>
+                </div>
+                <div class="card-body">
+                    {% if users %}
+                    <div class="table-responsive">
+                        <table class="table security-table user-table">
+                            <thead>
+                                <tr>
+                                    <th><i class="fas fa-id-badge"></i> User ID</th>
+                                    <th><i class="fas fa-user"></i> Name</th>
+                                    <th><i class="fas fa-envelope"></i> Email</th>
+                                    <th><i class="fas fa-user-tag"></i> Role</th>
+                                    <th><i class="fas fa-circle"></i> Status</th>
+                                    <th><i class="fas fa-cog"></i> Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for user in users %}
+                                <tr>
+                                    <td>
+                                        <span class="user-id">{{ user.user_id }}</span>
+                                    </td>
+                                    <td>{{ user.name }}</td>
+                                    <td>{{ user.email }}</td>
+                                    <td>
+                                        <span class="role-badge {{ user.role }}">
+                                            {% if user.role == 'admin' %}
+                                            <i class="fas fa-user-shield"></i>
+                                            {% else %}
+                                            <i class="fas fa-user-tie"></i>
+                                            {% endif %}
+                                            {{ user.role|title }}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <span class="status-badge {{ user.status }}">
+                                            <i class="fas fa-circle"></i> {{ user.status|title }}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        {% if user.user_id != session.get('user_id') %}
+                                        <div class="action-buttons">
+                                            <form method="POST" class="d-inline">
+                                                <input type="hidden" name="action" value="update_user">
+                                                <input type="hidden" name="user_id" value="{{ user.user_id }}">
+                                                {% if user.status == 'active' %}
+                                                <input type="hidden" name="status" value="suspended">
+                                                <button type="submit" class="btn btn-sm btn-suspend" title="Suspend User">
+                                                    <i class="fas fa-pause-circle"></i>
+                                                </button>
+                                                {% else %}
+                                                <input type="hidden" name="status" value="active">
+                                                <button type="submit" class="btn btn-sm btn-activate" title="Activate User">
+                                                    <i class="fas fa-play-circle"></i>
+                                                </button>
+                                                {% endif %}
+                                            </form>
+                                            <form method="POST" class="d-inline" onsubmit="return confirm('Are you sure you want to delete this user?');">
+                                                <input type="hidden" name="action" value="delete_user">
+                                                <input type="hidden" name="user_id" value="{{ user.user_id }}">
+                                                <button type="submit" class="btn btn-sm btn-delete" title="Delete User">
+                                                    <i class="fas fa-trash-alt"></i>
+                                                </button>
+                                            </form>
+                                        </div>
+                                        {% else %}
+                                        <span class="current-user-badge">
+                                            <i class="fas fa-star"></i> You
+                                        </span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <div class="empty-state">
+                        <i class="fas fa-users"></i>
+                        <h5>No Users Found</h5>
+                        <p>No users registered in the system</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

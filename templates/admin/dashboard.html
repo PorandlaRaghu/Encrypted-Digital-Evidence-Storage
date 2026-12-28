@@ -1,0 +1,219 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Dashboard - EDES{% endblock %}
+
+{% block content %}
+<div class="container-fluid dashboard-container">
+    <div class="dashboard-header">
+        <div class="row align-items-center">
+            <div class="col-md-6">
+                <h2><i class="fas fa-tachometer-alt"></i> Security Control Center</h2>
+                <p class="dashboard-subtitle">Welcome back, {{ session.get('name') }}</p>
+            </div>
+            <div class="col-md-6 text-end">
+                <div class="system-status">
+                    <span class="status-indicator active">
+                        <i class="fas fa-circle"></i> System Secure
+                    </span>
+                    <span class="encryption-status">
+                        <i class="fas fa-shield-halved"></i> AES-256 Active
+                    </span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row stats-row">
+        <div class="col-lg-3 col-md-6 mb-4">
+            <div class="stat-card admin-stat">
+                <div class="stat-icon">
+                    <i class="fas fa-user-shield"></i>
+                </div>
+                <div class="stat-content">
+                    <h3>{{ stats.total_admins }}</h3>
+                    <p>Administrators</p>
+                </div>
+                <div class="stat-badge">
+                    <i class="fas fa-crown"></i>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-3 col-md-6 mb-4">
+            <div class="stat-card operator-stat">
+                <div class="stat-icon">
+                    <i class="fas fa-users"></i>
+                </div>
+                <div class="stat-content">
+                    <h3>{{ stats.total_operators }}</h3>
+                    <p>Operators</p>
+                </div>
+                <div class="stat-badge">
+                    <i class="fas fa-user-check"></i>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-3 col-md-6 mb-4">
+            <div class="stat-card evidence-stat">
+                <div class="stat-icon">
+                    <i class="fas fa-folder-closed"></i>
+                </div>
+                <div class="stat-content">
+                    <h3>{{ stats.total_evidence }}</h3>
+                    <p>Evidence Files</p>
+                </div>
+                <div class="stat-badge encrypted">
+                    <i class="fas fa-lock"></i> {{ stats.encrypted_evidence }}
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-3 col-md-6 mb-4">
+            <div class="stat-card pending-stat">
+                <div class="stat-icon">
+                    <i class="fas fa-clock"></i>
+                </div>
+                <div class="stat-content">
+                    <h3>{{ stats.pending_requests }}</h3>
+                    <p>Pending Requests</p>
+                </div>
+                <div class="stat-badge warning">
+                    <i class="fas fa-exclamation"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-8 mb-4">
+            <div class="dashboard-card">
+                <div class="card-header">
+                    <h5><i class="fas fa-th-large"></i> Quick Actions</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row quick-actions">
+                        <div class="col-md-4 mb-3">
+                            <a href="{{ url_for('admin_evidence_upload') }}" class="action-tile">
+                                <div class="action-icon upload-icon">
+                                    <i class="fas fa-cloud-upload-alt"></i>
+                                </div>
+                                <h6>Upload Evidence</h6>
+                                <p>Encrypt & store new evidence</p>
+                            </a>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <a href="{{ url_for('admin_access_control') }}" class="action-tile">
+                                <div class="action-icon access-icon">
+                                    <i class="fas fa-user-lock"></i>
+                                </div>
+                                <h6>Access Control</h6>
+                                <p>Manage permissions</p>
+                            </a>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <a href="{{ url_for('admin_audit_logs') }}" class="action-tile">
+                                <div class="action-icon audit-icon">
+                                    <i class="fas fa-clipboard-list"></i>
+                                </div>
+                                <h6>Audit Logs</h6>
+                                <p>View system activities</p>
+                            </a>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <a href="{{ url_for('admin_verification') }}" class="action-tile">
+                                <div class="action-icon verify-icon">
+                                    <i class="fas fa-certificate"></i>
+                                </div>
+                                <h6>Verification</h6>
+                                <p>Check file integrity</p>
+                            </a>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <a href="{{ url_for('admin_settings') }}" class="action-tile">
+                                <div class="action-icon settings-icon">
+                                    <i class="fas fa-cogs"></i>
+                                </div>
+                                <h6>Settings</h6>
+                                <p>Configure system</p>
+                            </a>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <div class="action-tile security-tile">
+                                <div class="action-icon security-icon">
+                                    <i class="fas fa-shield-virus"></i>
+                                </div>
+                                <h6>Security Level</h6>
+                                <p class="clearance-level">{{ session.get('clearance_level', 'Level 1') }}</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4 mb-4">
+            <div class="dashboard-card">
+                <div class="card-header">
+                    <h5><i class="fas fa-history"></i> Recent Activity</h5>
+                </div>
+                <div class="card-body activity-log">
+                    {% if recent_logs %}
+                    <div class="activity-timeline">
+                        {% for log in recent_logs %}
+                        <div class="activity-item">
+                            <div class="activity-icon {{ log.action_type }}">
+                                {% if log.action_type == 'login' %}
+                                <i class="fas fa-sign-in-alt"></i>
+                                {% elif log.action_type == 'logout' %}
+                                <i class="fas fa-sign-out-alt"></i>
+                                {% elif log.action_type == 'evidence_upload' %}
+                                <i class="fas fa-upload"></i>
+                                {% elif log.action_type == 'permission_grant' %}
+                                <i class="fas fa-key"></i>
+                                {% elif log.action_type == 'permission_revoke' %}
+                                <i class="fas fa-ban"></i>
+                                {% else %}
+                                <i class="fas fa-info-circle"></i>
+                                {% endif %}
+                            </div>
+                            <div class="activity-content">
+                                <p>{{ log.description }}</p>
+                                <small>{{ log.timestamp[:16] }}</small>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <div class="no-activity">
+                        <i class="fas fa-inbox"></i>
+                        <p>No recent activity</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-12">
+            <div class="security-banner dashboard-banner">
+                <div class="banner-icon">
+                    <i class="fas fa-shield-alt"></i>
+                </div>
+                <div class="banner-stats">
+                    <div class="banner-stat">
+                        <i class="fas fa-database"></i>
+                        <span>{{ stats.total_audit_logs }} Audit Records</span>
+                    </div>
+                    <div class="banner-stat">
+                        <i class="fas fa-lock"></i>
+                        <span>{{ stats.encrypted_evidence }} Encrypted Files</span>
+                    </div>
+                    <div class="banner-stat">
+                        <i class="fas fa-file-signature"></i>
+                        <span>{{ stats.total_requests }} Access Requests</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

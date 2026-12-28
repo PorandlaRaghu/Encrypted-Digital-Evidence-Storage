@@ -1,0 +1,129 @@
+{% extends "base.html" %}
+
+{% block title %}Request Access - EDES{% endblock %}
+
+{% block content %}
+<div class="container-fluid dashboard-container">
+    <div class="dashboard-header">
+        <div class="row align-items-center">
+            <div class="col-md-6">
+                <h2><i class="fas fa-file-signature"></i> Access Request Submission</h2>
+                <p class="dashboard-subtitle">Request access to specific evidence files</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-5 mb-4">
+            <div class="dashboard-card">
+                <div class="card-header">
+                    <h5><i class="fas fa-plus-circle"></i> New Access Request</h5>
+                </div>
+                <div class="card-body">
+                    <form method="POST" class="request-form">
+                        <div class="form-group">
+                            <label><i class="fas fa-folder"></i> Select Evidence</label>
+                            <select name="evidence_id" class="form-control security-input operator-input" required>
+                                <option value="">Choose evidence to request</option>
+                                {% for evidence in evidence_list %}
+                                <option value="{{ evidence.evidence_id }}">
+                                    {{ evidence.evidence_id }} - {{ evidence.metadata.filename }} ({{ evidence.metadata.category }})
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label><i class="fas fa-exclamation-circle"></i> Urgency Level</label>
+                            <select name="urgency" class="form-control security-input operator-input" required>
+                                <option value="">Select urgency</option>
+                                <option value="Critical">Critical - Immediate Attention Required</option>
+                                <option value="High">High - Urgent Need</option>
+                                <option value="Medium">Medium - Standard Request</option>
+                                <option value="Low">Low - No Rush</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label><i class="fas fa-align-left"></i> Justification</label>
+                            <textarea name="justification" class="form-control security-input operator-input" rows="4" required 
+                                      placeholder="Provide detailed justification for accessing this evidence. Include case references, investigation purpose, and expected use."></textarea>
+                        </div>
+
+                        <div class="request-info-box">
+                            <i class="fas fa-info-circle"></i>
+                            <div>
+                                <strong>Request Process</strong>
+                                <p>Your request will be reviewed by a System Security Administrator. You will be notified once a decision is made.</p>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn btn-submit-request">
+                            <i class="fas fa-paper-plane"></i> Submit Access Request
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-7 mb-4">
+            <div class="dashboard-card">
+                <div class="card-header">
+                    <h5><i class="fas fa-list"></i> My Access Requests</h5>
+                </div>
+                <div class="card-body">
+                    {% if my_requests %}
+                    <div class="request-list operator-requests">
+                        {% for req in my_requests %}
+                        <div class="request-item {{ req.status }}">
+                            <div class="request-header">
+                                <span class="request-id">
+                                    <i class="fas fa-file-alt"></i> {{ req.request_id }}
+                                </span>
+                                <span class="status-badge {{ req.status }}">
+                                    {% if req.status == 'pending' %}
+                                    <i class="fas fa-clock"></i>
+                                    {% elif req.status == 'approved' %}
+                                    <i class="fas fa-check-circle"></i>
+                                    {% else %}
+                                    <i class="fas fa-times-circle"></i>
+                                    {% endif %}
+                                    {{ req.status|title }}
+                                </span>
+                            </div>
+                            <div class="request-body">
+                                <div class="request-detail">
+                                    <i class="fas fa-folder"></i>
+                                    <span>{{ req.evidence_id }}</span>
+                                </div>
+                                <div class="request-detail">
+                                    <i class="fas fa-exclamation-circle"></i>
+                                    <span class="urgency {{ req.urgency|lower }}">{{ req.urgency }}</span>
+                                </div>
+                                <div class="request-detail justification">
+                                    <i class="fas fa-align-left"></i>
+                                    <span>{{ req.justification }}</span>
+                                </div>
+                                <div class="request-meta">
+                                    <span><i class="fas fa-calendar"></i> {{ req.created_at[:16] }}</span>
+                                    {% if req.processed_at %}
+                                    <span><i class="fas fa-gavel"></i> Processed: {{ req.processed_at[:16] }}</span>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <div class="empty-state">
+                        <i class="fas fa-file-signature"></i>
+                        <h5>No Requests Yet</h5>
+                        <p>Submit your first access request using the form</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
