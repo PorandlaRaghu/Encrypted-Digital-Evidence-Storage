@@ -1,0 +1,16 @@
+{
+  "name": "EDES - Encrypted Digital Evidence Storage",
+  "image": "mcr.microsoft.com/devcontainers/python:3.12",
+  "forwardPorts": [5000],
+  "portsAttributes": {
+    "5000": {
+      "label": "EDES Flask App",
+      "onAutoForward": "openPreview"
+    }
+  },
+  "containerEnv": {
+    "LMDB_MAP_SIZE": "104857600"
+  },
+  "postCreateCommand": "pip install -r requirements.txt",
+  "postAttachCommand": "python app.py"
+}
