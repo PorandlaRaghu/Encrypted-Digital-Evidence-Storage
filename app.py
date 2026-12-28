@@ -14,9 +14,10 @@ app = Flask(__name__)
 app.secret_key = os.environ.get('SESSION_SECRET', 'secure-evidence-system-key-2024')
 app.config['MAX_CONTENT_LENGTH'] = 50 * 1024 * 1024
 
-UPLOAD_FOLDER = 'uploads'
+UPLOAD_FOLDER = os.environ.get('UPLOAD_FOLDER', '/tmp/uploads' if os.environ.get('VERCEL') else 'uploads')
 os.makedirs(UPLOAD_FOLDER, exist_ok=True)
-os.makedirs('data', exist_ok=True)
+if not os.environ.get('VERCEL'):
+    os.makedirs('data', exist_ok=True)
 
 
 def login_required(f):
