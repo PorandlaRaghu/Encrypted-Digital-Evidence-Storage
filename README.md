@@ -1,5 +1,10 @@
 # Encrypted Digital Evidence Storage (EDES)
 
+[![Live Demo](https://img.shields.io/badge/Live%20App-Vercel-000000?style=for-the-badge&logo=vercel)](https://encrypted-digital-evidence-storage-virid.vercel.app/)
+
+**Live Application (auto-deployed from this GitHub repo):**
+https://encrypted-digital-evidence-storage-virid.vercel.app/
+
 A Flask-based digital evidence management web application using **AES-256-CBC encryption**, **SHA-256 integrity verification**, **LMDB** storage, role-based access control (**Admin** and **Operator**), and audit logging.
 
 ## Features
